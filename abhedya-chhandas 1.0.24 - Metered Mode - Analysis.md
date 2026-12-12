@@ -1,4 +1,4 @@
-# Abhedya-chhandas 1.0.24 — Audit of the Metered Mode
+# Abhedya-chhandas 1.0.24 — Audit of the Chhandas Engine 
 
 **About the test session.** The metered mode was tested in the field from **July 2 to August 8, 2026**. This audit **does not question, reinterpret or reopen** that session: it exists solely to **map and document the causes** of the observed failure. The tests produced the data; that document organizes the why of it.
 
