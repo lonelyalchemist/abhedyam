@@ -1,4 +1,4 @@
-# abhedya-chhandas 1.0.24 — Auditoria do motor chhandas
+# Abhedya-chhandas 1.0.24 — Auditoria do motor chhandas
 
 ## 1. Metodologia e Validação Empírica
 
