@@ -1,8 +1,8 @@
 # Abhedya-chhandas 1.0.24 — Auditoría del Modo Métrico
 
-**Sobre la sesión de pruebas.** El modo métrico fue probado del día **2 de julio al día 8 de agosto de 2026**. Ese análisis **no cuestiona, reinterpreta ni reabre** esa sesión: existe únicamente para **mapear y documentar las causas** de la falla observada. Las pruebas produjeron el dato; ese documento organiza el porqué de él.
+**Sobre la sesión de pruebas.** El modo métrico fue probado del día **2 de julio al día 8 de agosto de 2026**. Esa auditoría **no cuestiona, reinterpreta ni reabre** esa sesión: existe únicamente para **mapear y documentar las causas** de la falla observada. Las pruebas produjeron el dato; ese documento organiza el porqué de él.
 
-**Sobre la prueba en planta — integración real en el lore-plugin.** Hay un registro de una prueba concreta, además de los lenguajes de programación en que Abhedyam está disponible: el `Revisión-Mantra_LUS.docx` (03-08-2026) documenta el intento del fork **Mantra** de poner al Abhedyam en uso real — cifrar el Lore del plugin con `@abhedyam/sdk` (el mismo árbol de código, N=768/Q=3329) **en el modo METERED**, exactamente el modo métrico analizado aquí. Esa integración constituyó una prueba en planta del modo métrico, en otro ambiente; su falla está registrada en la revisión LUS en la capa JS y en el complemento de este proyecto en la capa Rust/PQC. El documento de la revisión, sin conocer los errores profundos del código, ofreció caminos para una integración real; **ese análisis registra la prueba y no valida esos caminos** — la sección 8 explica por qué.
+**Sobre la prueba en planta — integración real en el lore-plugin.** Hay un registro de una prueba concreta, además de los lenguajes de programación en que Abhedyam está disponible: el `Revisión-Mantra_LUS.docx` (03-08-2026) documenta el intento del fork **Mantra** de poner al Abhedyam en uso real — cifrar el Lore del plugin con `@abhedyam/sdk` (el mismo árbol de código, N=768/Q=3329) **en el modo METERED**. Esa integración constituyó una prueba en planta del modo métrico, en otro ambiente; su falla está registrada en la revisión LUS en la capa JS y en el complemento de este proyecto en la capa Rust/PQC. El documento de la revisión, sin conocer los errores profundos del código, ofreció caminos para una integración real; **registra la prueba y no valida esos caminos** — la sección 8 explica por qué.
 
 **Procedencia.** El paquete es el publicado en crates.io (`Cargo.toml` normalizado por la registry, crate `abhedya-chhandas 1.0.24`, ParamTatva-org/abhedyam). El `src/lib.rs` local es idéntico al publicado y analizado en `abhedya-kem 1.0.24 - Análise.md` (sección 1) — ninguna divergencia entre fuente local y publicada.
 
@@ -95,4 +95,4 @@ Las correcciones de referencia en el directorio (`abhedya-chhandas.mjs`; `abhedy
 
 ---
 
-*Código original:  `src/lib.rs`. Referencia del consumidor: `abhedya-kem 1.0.24 - Análise.md`. Prueba en planta: `Revisión-Mantra_LUS.docx`.  Reconstrucciones: `abhedya-chhandas.mjs`, `abhedya-chhandas-rs/`.*
+*Código original:  `src/lib.rs`. Referencia del consumidor: `abhedya-kem 1.0.24 - Análise.md`. Prueba en planta: `Revisión-Mantra_LUS.docx`.*
