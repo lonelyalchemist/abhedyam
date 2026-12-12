@@ -1,4 +1,4 @@
-# abhedya-chhandas 1.0.24 — Análisis del modo métrico
+# Abhedya-chhandas 1.0.24 — Análisis del modo métrico
 
 **Sobre la sesión de pruebas.** El modo métrico fue probado del día **2 de julio al día 8 de agosto de 2026**. Ese análisis **no cuestiona, reinterpreta ni reabre** esa sesión: existe únicamente para **mapear y documentar las causas** de la falla observada. Las pruebas produjeron el dato; ese documento organiza el porqué de él.
 
