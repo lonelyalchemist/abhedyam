@@ -63,22 +63,18 @@ Após uma rigorosa auditoria de segurança realizada por pesquisadores independe
 - **Integridade Esteganográfica:** Formalizou-se a distinção entre o **Modo Padrão** (ruído em conformidade com a norma FIPS) e o **Modo Métrico** (privacidade esteganográfica) para evitar vulnerabilidades decorrentes de desvios distribucionais.
 
 
-## Prova de Conceito: Esteganografia Linguística Aplicada a Finanças (1.0.45)
-
-Este fork contém uma prova de conceito (POC) cujo objetivo é provar a viabilidade técnica da esteganografia linguística para proteger transações financeiras. Para demonstrar a viabilidade, a POC utiliza um payload fictício baseado na especificação da BRICS Pay E-commerce API, que simula uma compra internacional de um produto digital (a edição standard do jogo Escape from Tarkov), com o pagamento realizado no Brasil via Steam e liquidado no BRICS Pay, no qual metade do valor original (R$ 115) é enviado à Battlestate Games (publicadora do jogo) na Rússia.
-
  
- ## Auditoria e correções (1.0.45)
+ ## Auditoria (1.0.45)
 
-Esta seção é a contribuição de [Lonely Alchemist](https://github.com/lonelyalchemist), acrescentada à tradução acima: o que segue registra o que a análise linha a linha do código publicado e um teste prático de integração real constataram sobre as alegações da narrativa original — e as correções verificadas da versão **1.0.45**, com números que qualquer pessoa pode verificar.
+Esta seção é a contribuição de [Lonely Alchemist](https://github.com/lonelyalchemist), acrescentada à tradução acima: o que segue registra o que a auditoria linha a linha do código publicado e um teste prático de integração real constataram sobre as alegações da narrativa original, com números que qualquer pessoa pode verificar.
 
 ## Síntese
 
-As auditorias não reproduziram, de forma independente, nenhuma das três alegações centrais do README original ("~5 µs de decifra, 20× mais rápido que Kyber", "ciphertext indistinguível de Mahakavya válida", "auditoria de segurança por pesquisadores independentes v1.0.1"). As auditorias consistiram em uma análise linha a linha do código publicado e um teste prático de integração real: leu-se o código que foi de fato publicado, executou-se o que roda, mediu-se o que se podia medir, e reescreveu-se a implementação para que o projeto faça o que afirma.
+As auditorias não reproduziram, de forma independente, nenhuma das três alegações centrais do README original ("~5 µs de decifra, 20× mais rápido que Kyber", "ciphertext indistinguível de Mahakavya válida", "auditoria de segurança por pesquisadores independentes v1.0.1"). As auditorias consistiram em uma análise linha a linha do código publicado e um teste prático de integração real: leu-se o código que foi de fato publicado, executou-se o que roda e mediu-se o que se podia medir.
 
 ## Nota sobre a metodologia 
 
-A falha do código original foi identificada empiricamente por meio de testes práticos conduzidos entre 02 de julho e 08 de agosto de 2026. As auditorias assistidas por IA (OpenCode) foram utilizadas posteriormente como ferramenta de apoio para mapear e documentar as causas da falha. A conclusão final e a correção proposta (versão 1.0.45) são de responsabilidade do autor da contribuição.
+A falha do código original foi identificada empiricamente por meio de testes práticos conduzidos entre 02 de julho e 08 de agosto de 2026. As auditorias assistidas por IA (OpenCode) foram utilizadas posteriormente como ferramenta de apoio para mapear e documentar as causas da falha. A conclusão final (versão 1.0.45) são de responsabilidade do autor da contribuição.
 
 ## Afirmação → constatação
 
@@ -101,53 +97,6 @@ Kyber-768/ML-KEM é um **KEM**: encapsula um segredo e não cifra mensagens. "20
 
 O teste prático de integração real ([Revisão-Mantra_LUS](#fontes), LUS/Logos, 03-08-2026) documentou que o SDK publicado nem chega a executar: o binding `@abhedyam/sdk` é só um `koffi.load()` por uma biblioteca nativa ausente do npm e do repositório — "koffi.load() lança exceção na primeira linha". O mesmo registro documentou a API mal usada (chamadas com objeto quando o SDK espera posições; leitura de `result.ciphertext` quando `encrypt` devolve Buffer) e perda de dados garantida a partir do segundo guardado. Nenhum caminho "offline/online" com pré-cálculo de pad (superiority.md §4) existe em código auditável publicado.
 
-### 3. O que a arquitetura corrigida faz
-
-Benchmark aberto da contribuição 1.0.45 (`sdks/js/`), mensagem de 14 B, 10 repetições:
-
-| Operação | STANDARD (ML-KEM-768) | CLASSIC (AES-256-GCM) |
-|---|---|---|
-| keygen (par KEM) | média 0,978 ms · p50 0,213 ms | — |
-| criptografar (→ poema) | média 2,308 ms · p50 1,185 ms | média 1,058 ms · p50 0,752 ms |
-| descriptografar (poema →) | média 1,653 ms · p50 1,422 ms | média 0,575 ms · p50 0,456 ms |
-| **processo completo** | **média 4,939 ms · p50 2,823 ms** | **média 1,633 ms · p50 1,200 ms** |
-
-A superioridade da arquitetura corrigida não está em entregar um Kyber sem latência — está em **entregar o trabalho que o reprodutor espera**: máximos de milissegundos em vez de alegações de microssegundos em um modo que não decifra. Sem SIMD manual, sem pré-cálculo não auditável, com HKDF a cada cifra: código portável que roda em qualquer máquina com Node moderno — e devolve, em milissegundos, o ciclo inteiro com versos completos e puṣpikā verificável (`॥ iti … ॥`).
-
-## As correções e adições da 1.0.45
-
-- **SDK JavaScript auditável** (`sdks/js/index.js`): sem dependências nativas — apenas `node:crypto`; remove o binding `koffi` sobre biblioteca ausente.
-- **STANDARD** = KEM das regras: **ML-KEM-768** (FIPS 203) via `generateKeyPairSync`/`encapsulate`/`decapsulate`; chave AES-256-GCM derivada `HKDF(ss, salt = ciphertext-KEM, 'abhedya-kem-aes/v1')` — a chave fica amarrada ao envelope que a transporta.
-- **CLASSIC** = AES-256-GCM de chave bruta de 32 B (ex-"METERED": no 1.0.41 este nome era só rótulo de saída do mesmo cifra — não era algoritmo distinto).
-- **Poema íntegro nos dois modos**: sargas Anuṣṭubh de 8 hemistíquios (2 shlokas = 64 sílabas) e marcadores romanos para enumerar os sargas do poema.
-- **Puṣpikā (पुष्पिका)** — o colofão que fecha o poema: `॥ iti <29 sílabas do hash do conteúdo> ॥`.
-- **JSON compacto no plaintext**: deflate one-shot por marcador, JSON compacto antes do deflate — payload do BricsPay de 570 B caiu para 442 B; verso ~30% menor.
-- **Processo de criptografia/descriptografia**: o script de criptografia grava o poema em `.txt` e exibe no terminal só as chaves (STANDARD: pública + secreta; CLASSIC: chave da cifra); o descriptografia lê o `.txt`, mostra a mensagem e grava o resultado em `.restored`.
-- **Benchmarks PT/EN/ES × STANDARD/CLASSIC**: `abhedyam-standard-benchmark.mjs`, `abhedyam-classic-benchmark.mjs`.
-
-
-## O que permanece honesto
-
-- **Esteganografia é uma camada extra de proteção**: o poema esconde o ciphertext e o ciphertext protege o payload.
-- **"Inquebrável" é nome de projeto, não alegação técnica**: nenhum esquema criptográfico tem prova de inquebrabilidade.
-- **Tempos dependem da máquina**: os números aqui são de referência; rode os benchmarks na sua própria máquina para confirmar o tempo apresentado.
-
-## Reproduzir
-
-```bash
- cd abhedyam-1.0.45
-
-# Escolha o sufixo do idioma: - en, - es ou - pt
-
-node abhedyam-classic-benchmark-pt.mjs 
-node abhedyam-standard-benchmark-pt.mjs 
-node abhedyam-classic-encrypt-pt.mjs 
-node abhedyam-classic-decrypt-pt.mjs 
-node abhedyam-standard-encrypt-pt.mjs 
-node abhedyam-standard-decrypt-pt.mjs
- ```
-
-A contribuição inclui também os documentos da auditoria — `abhedya-kem 1.0.24 - Análise.md` e `abhedya-chhandas 1.0.24 - Modo Métrico - Análise.md` (PT/EN/ES) — citados na seção Fontes.
 
 ## Fontes
 
@@ -162,7 +111,7 @@ O código original permanece sob a licença MIT original ([LICENSE](LICENSE)) �
 
 ---
 
-*Todos os números deste README vêm dos benchmarks inclusos, rodados na data da contribuição (2026-11-01). A fonte original permanece no histórico do fork para confronto lado a lado.* 
+
 
 ---
 
