@@ -66,12 +66,13 @@ Following a rigorous security audit by independent researchers, the core library
 
 ## Hybrid Audits (1.0.45)
 
-This section is the contribution of [Lonely Alchemist](https://github.com/lonelyalchemist), added to the above translation: what follows records what the line-by-line audits of the published code and a real integration test verified about the claims of the original narrative — and the verified corrections of version **1.0.45**, with numbers that anyone can verify. 
+This section is the contribution of [Lonely Alchemist](https://github.com/lonelyalchemist), added to the above translation: what follows records what the line-by-line audits of the published code and a real integration test verified about the claims of the original narrative. 
 
 
 ## Summary
 
 The audits did not independently reproduce any of the three main claims from the original README ("~5 µs to decrypt, 20× faster than Kyber", "ciphertext indistinguishable from valid Mahakavya", "security audit by independent researchers v1.0.1"). The audits consisted of a line-by-line analysis of the published code and a practical real-world integration test: the code that was actually published was read, what runs was executed, what could be measured was measured.
+
 
 ## Note on the methodology
 
