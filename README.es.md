@@ -64,13 +64,9 @@ Tras una rigurosa auditoría de seguridad realizada por investigadores independi
 - **Integridad esteganográfica**: Se ha formalizado la distinción entre el **modo estándar** (ruido conforme a FIPS) y el **modo métrico** (privacidad esteganográfica) para prevenir vulnerabilidades por deriva distribucional.
 
 
-## Prueba de Concepto: Esteganografía Lingüística Aplicada a Finanzas (1.0.45)
+## Auditoría (1.0.45)
 
-Este fork contiene una prueba de concepto (POC) cuyo objetivo es demostrar la viabilidad técnica de la esteganografía lingüística para proteger transacciones financieras. Para demostrar la viabilidad, la POC utiliza una carga útil ficticia basada en la especificación de la BRICS Pay E-commerce API que simula una compra internacional de un producto digital (la edición estándar del juego Escape from Tarkov), con el pago realizado en Brasil vía Steam y liquidado en BRICS Pay, en la cual la mitad del valor original (R$ 115) se envía a Battlestate Games (publicadora del juego) en Rusia.
-
-## Auditoría y correcciones (1.0.45)
-
-Esta sección es la contribución de [Lonely Alchemist](https://github.com/lonelyalchemist), añadida a la traducción anterior: lo que sigue registra lo que el análisis línea por línea del código publicado y una prueba práctica de integración real constataron sobre las afirmaciones de la narrativa original — y las correcciones verificadas de la versión **1.0.45**, con números que cualquier persona puede verificar.
+Esta sección es la contribución de [Lonely Alchemist](https://github.com/lonelyalchemist), añadida a la traducción anterior: lo que sigue registra lo que el análisis línea por línea del código publicado y una prueba práctica de integración real constataron sobre las afirmaciones de la narrativa original. 
 
 ## Síntesis
 
@@ -101,60 +97,14 @@ Kyber-768/ML-KEM es un **KEM**: encapsula un secreto y no cifra mensajes. "20× 
 
 La prueba práctica de integración real ([Revisión-Mantra_LUS](#fontes), LUS/Logos, 03-08-2026) documentó que el SDK publicado ni siquiera llega a ejecutarse: el binding `@abhedyam/sdk` es solo un `koffi.load()` por una biblioteca nativa ausente del npm y del repositorio — "koffi.load() lanza excepción en la primera línea". El mismo registro documentó el API mal utilizado (llamadas con objeto cuando el SDK espera posiciones; lectura de `result.ciphertext` cuando `encrypt` devuelve Buffer) y pérdida de datos garantizada a partir del segundo guardado. Ningún camino "offline/online" con pre-cálculo de pad (superiority.md §4) existe en código auditable publicado.
 
-### 3. Lo que hace la arquitectura corregida
-
-Benchmark abierto de la contribución 1.0.45 (`sdks/js/`), mensaje de 14 B, 10 repeticiones:
-
-| Operación | STANDARD (ML-KEM-768) | CLASSIC (AES-256-GCM) |
-|---|---|---|
-| keygen (par KEM) | media 0,978 ms · p50 0,213 ms | — |
-| cifrado (→ poema) | media 2,308 ms · p50 1,185 ms | media 1,058 ms · p50 0,752 ms |
-| descifrado (poema →) | media 1,653 ms · p50 1,422 ms | media 0,575 ms · p50 0,456 ms |
-| **proceso completo** | **media 4,939 ms · p50 2,823 ms** | **media 1,633 ms · p50 1,200 ms** |
-
-La superioridad de la arquitectura corregida no está en entregar un Kyber sin latencia — está en **entregar el trabajo que el reproductor espera**: máximos de milisegundos en lugar de afirmaciones de microsegundos en un modo que no descifra. Sin SIMD manual, sin pre-cálculo no auditable, con HKDF en cada cifra: código portátil que funciona en cualquier máquina con Node moderno — y devuelve, en milisegundos, todo el ciclo con versos completos y puṣpikā verificable (`॥ iti … ॥`).
-
-## Las correcciones y adiciones de la 1.0.45
-
-- **SDK JavaScript auditable** (`sdks/js/index.js`): sin dependencias nativas — solo `node:crypto`; elimina la vinculación `koffi` sobre biblioteca ausente.
-- **STANDARD** = KEM de las reglas: **ML-KEM-768** (FIPS 203) vía `generateKeyPairSync`/`encapsulate`/`decapsulate`; clave AES-256-GCM derivada `HKDF(ss, salt = ciphertext-KEM, 'abhedya-kem-aes/v1')` — la clave queda atada al sobre que la transporta.
-- **CLASSIC** = AES-256-GCM de clave bruta de 32 B (ex-"METERED": en la 1.0.41 este nombre era solo etiqueta de salida de la misma cifra — no era algoritmo distinto).
-- **Poema completo en ambos modos**: sargas Anuṣṭubh de 8 hemistíquios (2 shlokas = 64 sílabas) y marcadores romanos para enumerar las sargas del poema.
-- **Puṣpikā (पुष्पिका)** — el colofón que cierra el poema: `॥ iti <29 sílabas del hash del contenido> ॥`.
-- **JSON compacto en texto plano**: deflate de una sola vez por marcador, JSON compacto antes del deflate — la carga útil de BricsPay de 570 B cayó a 442 B; verso ~30% menor.
-- **Proceso de cifrado/descifrado**: el script de cifrado guarda el poema en `.txt` y muestra en el terminal solo las claves (ESTÁNDAR: pública + secreta; CLÁSICO: clave de la cifra); el descifrado lee el `.txt`, muestra el mensaje y guarda el resultado en `.restored`.
-- **Benchmarks PT/EN/ES × ESTÁNDAR/CLÁSICO**: `abhedyam-standard-benchmark.mjs`, `abhedyam-classic-benchmark.mjs`.
-
- ## Lo que permanece honesto
-
-- **Esteganografía es una capa adicional de protección**: el poema oculta el cifrado y el cifrado protege el payload.
-- **"Inquebrantable" es el nombre del proyecto, no una afirmación técnica**: ningún esquema criptográfico tiene prueba de inquebrantabilidad.
-- **Los tiempos dependen de la máquina**: los números aquí son de referencia; ejecuta los benchmarks en tu propia máquina para confirmar el tiempo presentado.
-
-## Reproducir
-
-```bash
- cd abhedyam-1.0.45
-
-# Elige el sufijo del idioma: - en, - es o - pt
-node abhedyam-classic-benchmark-es.mjs 
-node abhedyam-standard-benchmark-es.mjs 
-node abhedyam-classic-encrypt-es.mjs 
-node abhedyam-classic-decrypt-es.mjs 
-node abhedyam-standard-encrypt-es.mjs 
-node abhedyam-standard-decrypt-es.mjs
- ```
-
-La contribución también incluye los documentos de la auditoría — `abhedya-kem 1.0.24 - Análise.md` y `abhedya-chhandas 1.0.24 - Modo Métrico - Análisis.md` (PT/EN/ES) — citados en la sección Fuentes.
-
 ## Fuentes
 
 - **Análisis de defectos — `abhedya-kem 1.0.24` (`src/lib.rs`)**, 2026-10-24: análisis línea por línea del código **publicado** (docs.rs, crate 1.0.24, MIT, ParamTatva-org/abhedyam). Resumen: §1 el modo Metered rompe la propia descifrado (y la prueba lo oculta); §2 el "verso" prometido no existe (`to_sanskrit` nunca se llama); §3 inconsistencia con el crate `abhedya-chhandas` (dominio 3168 vs Z_528, pesos fonéticos falsos); §4 es un PKE, no KEM; §5-§6 bugs latentes y alegaciones de seguridad vs. realidad (CT falsa, `dot_avx2` muerto, ruido η=1, pk de 1,2 MB); §7 la métrica S-L-S-L no es Anuṣṭubh (solo las posiciones 5 y 6 son fijas en la métrica real). Complemento en `abhedya-chhandas 1.0.24` (crates.io): la prueba `test_metered_mode_constraints` valida el corte numérico `idx < 8` y nunca lee el verso — "la prueba verde mide el atributo incorrecto".
-- **Revisión-Mantra_LUS** (análisis de Andrés Peña, LUS/Logos, 03-08-2026): la **prueba práctica de integración real** de Abhedyam en el lore-plugin — el fork Mantra (autor tercero) intentó cifrar el lore con `@abhedyam/sdk` (N=768/Q=3329, METERED) y registró, de forma verificable: binario nativo ausente (`koffi.load()` lanza en la primera línea), API mal utilizada (objeto vs. posiciones; `result.ciphertext` sobre Buffer), pérdida de datos garantizada a partir del segundo guardado, ruta rota dentro del plugin, sobrescribir en lugar de acumular, frontmatter roto, `node_modules/` commitado. "Estado: no funciona — no es una opinión; es verificable". [Archivo `Revisión-Mantra_LUS.docx´]
+- **Revisión-Mantra_LUS** (análisis de Andrés Peña, LUS/Logos, 03-08-2026): la **prueba práctica de integración real** de Abhedyam en el lore-plugin — el fork Mantra intentó cifrar el lore con `@abhedyam/sdk` (N=768/Q=3329, METERED) y registró, de forma verificable: binario nativo ausente (`koffi.load()` lanza en la primera línea), API mal utilizada (objeto vs. posiciones; `result.ciphertext` sobre Buffer), pérdida de datos garantizada a partir del segundo guardado, ruta rota dentro del plugin, sobrescribir en lugar de acumular, frontmatter roto, `node_modules/` commitado. "Estado: no funciona — no es una opinión; es verificable". [Archivo `Revisión-Mantra_LUS.docx´]
 
 ## Licencia y atribución
 
-El código fuente permanece bajo la licencia MIT original ([LICENSE](LICENSE)) — y eso es lo que corrige la narrativa: el código siempre ha estado disponible bajo MIT; la auditoría solo aparece en esta contribución. Las correcciones 1.0.45 siguen siendo MIT. La métrica y los nombres en sánscrito pertenecen a la tradición; las correcciones y mediciones son de la contribución de [Lonely Alchemist](https://github.com/lonelyalchemist).
+El código fuente permanece bajo la licencia MIT original ([LICENSE](LICENSE)) — y eso es lo que corrige la narrativa: el código siempre ha estado disponible bajo MIT; las auditorías (1.0.45) siguen siendo MIT. La métrica poética Anuṣṭubh y la ciencia poética Chhandas pertenecen a la tradición literaria védica; las auditorías son de contribución de [Lonely Alchemist](https://github.com/lonelyalchemist).
 
 
 **ParamTatva**, 2026.
