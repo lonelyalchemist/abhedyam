@@ -1,10 +1,10 @@
-# abhedya-chhandas 1.0.24 — Analysis of the Metered Mode
+# abhedya-chhandas 1.0.24 — Audit of the Metered Mode
 
-**About the test session.** The metered mode was tested in the field from **July 2 to August 8, 2026**. That analysis **does not question, reinterpret or reopen** that session: it exists solely to **map and document the causes** of the observed failure. The tests produced the data; that document organizes the why of it.
+**About the test session.** The metered mode was tested in the field from **July 2 to August 8, 2026**. This audit **does not question, reinterpret or reopen** that session: it exists solely to **map and document the causes** of the observed failure. The tests produced the data; that document organizes the why of it.
 
-**About the practical test — real integration in the lore plugin.** There is a record of a concrete test, beyond the programming languages in which Abhedyam is available: `Revision-Mantra LUS.md` (03-08-2026) documents the attempt of the **Mantra** fork to put Abhedyam into real use — encrypting the plugin's Lore with `@abhedyam/sdk` (same N=768/Q=3329 code tree) **in METERED mode**, exactly the metered mode analyzed here. That integration constituted a practical test of the metric mode, in another environment; its failure is recorded in the LUS review at the JS layer and in this project's complement at the Rust/PQC layer. The review document, without knowing the deep errors of the code, offered paths for a real integration; **this analysis records the test and does not validate those paths** — section 8 explains why.
+**About the practical test — real integration in the lore plugin.** There is a record of a concrete test, beyond the programming languages in which Abhedyam is available: `Revision-Mantra LUS.md` (03-08-2026) documents the attempt of the **Mantra** fork to put Abhedyam into real use — encrypting the plugin's Lore with `@abhedyam/sdk` (same N=768/Q=3329 code tree) **in METERED mode**. That integration constituted a practical test of the metric mode, in another environment; its failure is recorded in the LUS review at the JS layer and in this project's complement at the Rust/PQC layer. The review document, without knowing the deep errors of the code, offered paths for a real integration; **this analysis records the test and does not validate those paths** — section 8 explains why.
 
-**Provenance.** The package is the one published on crates.io (`Cargo.toml` normalized by the registry, crate `abhedya-chhandas 1.0.24`, ParamTatva-org/abhedyam). The local `src/lib.rs` is identical to the published one analyzed in `abhedya-kem 1.0.24 - Análise.md` (section 1) — no divergence between the local and published source.
+**Provenance.** The package is the one published on crates.io (`Cargo.toml` normalized by the registry, crate `abhedya-chhandas 1.0.24`, ParamTatva-org/abhedyam). The local `src/lib.rs` is identical to the published one analyzed in `abhedya-kem 1.0.24 - Audit of the Standard Mode.md` (section 1) — no divergence between the local and published source.
 
 ---
 
@@ -74,7 +74,7 @@ The three paths of the Mantra review were written without knowledge of the deep 
 2. **"Separate the artifact from the channel"** — it presupposes that the artifact, once saved, decodes; with 1 + 3, it does not decode — separating the channel does not change what is saved;
 3. **"Rename and declare the derivation"** — organizationally valid and already issued in the complement; it is however not an integration path for the original metric mode, as it does not reach the missing invertibility.
 
-**Scoping of the record:** the Mantra Review stands as the practical test of Abhedyam in the lore plugin, and its analysis proposed what the information of the time allowed — that merit is recorded intact. This analysis adds the missing information and with it closes the judgment: **the integration paths of the Mantra Review are not valid for the original pipeline** — what looked like an implementation problem is an architectural problem. The reference correction (`abhedya-chhandas.mjs`, `abhedya-chhandas-rs/` 1.0.25) proves that a repairable architecture exists; but it is another architecture — any resumption starts from it, not from the original.
+**Scoping of the record:** the Mantra Review stands as the practical test of Abhedyam in the lore plugin, and its analysis proposed what the information of the time allowed — that merit is recorded intact. This analysis adds the missing information and with it closes the judgment: **the integration paths of the Mantra Review are not valid for the original pipeline** — what looked like an implementation problem is an architectural problem. 
 
 ## 9. Causal chain of the failure
 
@@ -89,10 +89,10 @@ The three paths of the Mantra review were written without knowledge of the deep 
 
 **Any of them, alone, already topples the metered mode**; 1 + 3 **combine** with the directional fault of cause 2. The field-observed failure between 02-07 and 08-08 is the one predictable from the architecture of Cause 1: non-injectivity + danda → a result that does not decode. The test session recorded the consequence; this analysis documents the causes.
 
-## 10. What the correction proves
 
-The reference corrections in the directory (`abhedya-chhandas.mjs`; `abhedya-chhandas-rs/`1.0.25) show that causes 1–5 are repairable: a bijective mapping (`Z_528` direct) resolves causes 1 and 2; effectively filtering the danda resolves cause 3; weight by the real matra identity resolves cause 4 (fixing cause 6 requires the additional scope of phonetic analysis by position). In the same domain, 528 values → 528 distinct syllables, and the complete roundtrip `0..527` closes — that is, every listed error has a verifiable solution, and that is what exists here as reference. The correction of Cause 6 (weight by position) is an additional scope that does not compromise the reversibility of the mapping (Causes 1–5). Functional steganography (complete roundtrip) does not depend on it.
+## 10. Conclusion
+
 
 ---
 
-*Original code:  `src/lib.rs`. Consumer reference: `abhedya-kem 1.0.24 - Análise.md`. Practical test: `Revision-Mantra LUS.md`.  Reconstructions: `abhedya-chhandas.mjs`, `abhedya-chhandas-rs/`.*
+*Original code:  `src/lib.rs`. Consumer reference: `abhedya-kem 1.0.24 - Audit of the Standard Mode.md`. Practical test: `Revision-Mantra LUS.md`.*
